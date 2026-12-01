@@ -23,6 +23,22 @@ a.site p { color: var(--mute); font-size: 15px; margin-top: 8px; }
 .go { margin-top: auto; padding-top: 24px; font-size: 15px; font-weight: 600; color: var(--accent); }
 .note { margin-top: 28px; font-size: 13px; color: var(--mute); }
 @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } a.site { min-height: 0; } }
+
+/* offer pop-up */
+.offer { position: fixed; right: 24px; bottom: 24px; z-index: 10; width: min(340px, calc(100% - 32px)); padding: 24px 24px 22px; border-radius: 24px; background: #fff; box-shadow: 0 24px 60px -18px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.05); opacity: 0; transform: translateY(24px) scale(.96); transition: opacity .5s ease, transform .6s cubic-bezier(.2,1.2,.4,1); pointer-events: none; }
+.offer.show { opacity: 1; transform: none; pointer-events: auto; }
+.offer .badge { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; }
+.offer h3 { font-size: 17px; font-weight: 600; margin-top: 12px; }
+.offer .prices { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; }
+.offer .now { font-size: 46px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.offer .was { font-size: 20px; color: var(--mute); text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.offer p { font-size: 14px; color: var(--mute); margin-top: 10px; }
+.offer .x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.offer .x:hover { background: #e8e8ed; }
+.reopen { position: fixed; right: 24px; bottom: 24px; z-index: 9; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1; cursor: pointer; box-shadow: 0 12px 30px -12px rgba(181,23,63,.6); display: none; }
+.reopen.show { display: block; }
+@media (max-width: 760px) { .offer { right: 16px; bottom: 16px; } .reopen { right: 16px; bottom: 16px; } main { padding-bottom: 260px; } }
+@media (prefers-reduced-motion: reduce) { .offer { transition: none; } }
 </style>
 </head>
 <body>
@@ -46,7 +62,25 @@ a.site p { color: var(--mute); font-size: 15px; margin-top: 8px; }
       <span class="go">Apri →</span>
     </a>
   </div>
-  <p class="note">Proposte di redesign, non il sito definitivo. Testi, prezzi e prenotazione sono dimostrativi.</p>
+  <p class="note">Proposte di redesign, non il sito definitivo. Testi, prezzi dei lavori e prenotazione sono dimostrativi.</p>
 </main>
+
+<aside class="offer" id="offer" role="dialog" aria-labelledby="offer-t">
+  <button class="x" id="offer-x" type="button" aria-label="Chiudi">×</button>
+  <span class="badge">Sconto −42%</span>
+  <h3 id="offer-t">Il nuovo sito, la versione che scegli</h3>
+  <div class="prices"><span class="now">350 €</span><span class="was">600 €</span></div>
+  <p>Prezzo riservato a Due Ruote Porpora.</p>
+</aside>
+<button class="reopen" id="offer-open" type="button">350 € invece di 600 €</button>
+
+<script>
+(function () {
+  var o = document.getElementById('offer'), open = document.getElementById('offer-open');
+  setTimeout(function () { o.classList.add('show'); }, 900);
+  document.getElementById('offer-x').addEventListener('click', function () { o.classList.remove('show'); open.classList.add('show'); });
+  open.addEventListener('click', function () { open.classList.remove('show'); o.classList.add('show'); });
+})();
+</script>
 </body>
 </html>

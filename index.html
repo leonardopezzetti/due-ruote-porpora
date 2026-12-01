@@ -31,7 +31,9 @@ a.site p { color: var(--mute); font-size: 15px; margin-top: 8px; }
 .offer h3 { font-size: 17px; font-weight: 600; margin-top: 12px; }
 .offer .prices { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; }
 .offer .now { font-size: 46px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
-.offer .was { font-size: 20px; color: var(--mute); text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.offer .was { position: relative; font-size: 24px; font-weight: 600; color: #48484a; letter-spacing: -.01em; }
+.offer .was::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; background: var(--accent); border-radius: 2px; transform: rotate(-12deg); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .offer p { font-size: 14px; color: var(--mute); margin-top: 10px; }
 .offer .x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
 .offer .x:hover { background: #e8e8ed; }
@@ -69,7 +71,7 @@ a.site p { color: var(--mute); font-size: 15px; margin-top: 8px; }
   <button class="x" id="offer-x" type="button" aria-label="Chiudi">×</button>
   <span class="badge">Sconto −42%</span>
   <h3 id="offer-t">Il nuovo sito, la versione che scegli</h3>
-  <div class="prices"><span class="now">350 €</span><span class="was">600 €</span></div>
+  <div class="prices"><span class="now">350 €</span><span class="was"><span class="sr">prezzo pieno </span>600 €</span></div>
   <p>Prezzo riservato a Due Ruote Porpora.</p>
 </aside>
 <button class="reopen" id="offer-open" type="button">350 € invece di 600 €</button>

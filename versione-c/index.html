@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Due Ruote Porpora, esplora la bici</title>
+<meta name="description" content="Officina e negozio di biciclette in via Porpora 151 a Milano dal 1989. Esplora la bici in 3D, vedi i prezzi dei lavori e prenota una riparazione.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1014;
+  --soft:#5f4f56;
+  --porpora:#b5173f;
+  --base:#f3ecee;
+  --glass:rgba(255,255,255,.46);
+  --glass-strong:rgba(255,255,255,.66);
+  --edge:rgba(255,255,255,.75);
+  --hair:rgba(28,16,20,.1);
+  --font:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pad:clamp(16px,3.4vw,48px);
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--base);font:400 16.5px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--porpora);outline-offset:3px;border-radius:6px}
+.wide{font-stretch:118%;font-weight:600;letter-spacing:-.02em}
+.wrap{max-width:1240px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+
+/* ---------- background (swap --bg for a photo to change the whole look) ---------- */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg,linear-gradient(160deg,#f7eef0,#efe6ee 55%,#f6ece6))}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;will-change:transform}
+.b1{width:52vmax;height:52vmax;left:-14vmax;top:-18vmax;background:#eaa3b6;animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:44vmax;height:44vmax;right:-12vmax;top:8vmax;background:#c9b6ea;animation:drift2 32s ease-in-out infinite alternate}
+.b3{width:46vmax;height:46vmax;left:22vmax;bottom:-22vmax;background:#f6c7a4;animation:drift3 30s ease-in-out infinite alternate}
+.b4{width:26vmax;height:26vmax;right:16vmax;bottom:4vmax;background:#d8486e;opacity:.3;animation:drift1 22s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vmax,7vmax) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vmax,10vmax) scale(.92)}}
+@keyframes drift3{to{transform:translate(6vmax,-9vmax) scale(1.08)}}
+.grain{position:absolute;inset:0;opacity:.22;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- glass ---------- */
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--edge);box-shadow:0 24px 60px -28px rgba(70,20,40,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;border:1px solid transparent;font-weight:500;font-size:15px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink:hover{background:var(--porpora)}
+.btn-glass{background:var(--glass-strong);border-color:var(--edge)}
+.btn-glass:hover{background:#fff}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;top:14px;left:0;right:0;z-index:40;pointer-events:none}
+.nav-bar{pointer-events:auto;display:flex;align-items:center;gap:24px;height:58px;padding:0 8px 0 20px;border-radius:999px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:17px;margin-right:auto}
+.brand svg{width:32px;height:19px}
+.links{display:flex;gap:22px}
+.links a{text-decoration:none;font-size:14.5px;font-weight:500;opacity:.72;transition:opacity .2s}
+.links a:hover,.links a.here{opacity:1}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#9a8c91;flex:none}
+.dot.open{background:#22a55c;animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,165,92,.55)}70%{box-shadow:0 0 0 8px rgba(34,165,92,0)}100%{box-shadow:0 0 0 0 rgba(34,165,92,0)}}
+.nav .btn{height:42px;padding:0 18px;font-size:14.5px}
+
+/* ---------- hero / explorer ---------- */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline:0}
+#gl.grabbing{cursor:grabbing}
+#gl.point{cursor:pointer}
+.hero-copy{position:absolute;left:0;right:0;top:108px;pointer-events:none;transition:opacity .5s,transform .7s var(--ease)}
+.hero h1{font-size:clamp(2.2rem,4.6vw,4rem);line-height:1;max-width:11ch}
+.hero-sub{margin-top:14px;max-width:34ch;color:var(--soft);font-size:clamp(1rem,1.2vw,1.1rem)}
+.ld{opacity:0;transform:translateY(16px);transition:opacity .9s ease,transform 1s var(--ease)}
+.loaded .ld{opacity:1;transform:none}
+.ld2{transition-delay:.12s}.ld3{transition-delay:.3s}
+.hint{position:absolute;left:var(--pad);bottom:96px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);pointer-events:none;transition:opacity .6s}
+.hint svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;animation:nudge 2.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(7px)}}
+.hint.gone{opacity:0}
+.chips{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;gap:8px;padding:0 var(--pad);overflow-x:auto;scrollbar-width:none;transition:transform .7s var(--ease)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:500;cursor:pointer;background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:background .25s,color .25s,transform .3s var(--ease)}
+.chip:hover{background:#fff;transform:translateY(-2px)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.quote{position:absolute;right:var(--pad);bottom:84px;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:999px;font-weight:500;font-size:15px;transform:translateY(20px);opacity:0;pointer-events:none;transition:opacity .4s,transform .5s var(--ease)}
+.quote.show{opacity:1;transform:none;pointer-events:auto}
+.quote b{font-weight:600;font-variant-numeric:tabular-nums}
+
+@media (min-width:901px){.hero.focus .hero-copy{opacity:0;transform:translateX(-20px)}.hero.focus .chips{transform:translateX(calc(-215px - var(--pad)/2))}.hero.focus .hint{opacity:0}}
+/* hotspots */
+.spots{position:absolute;inset:0;pointer-events:none}
+.spot{position:absolute;left:0;top:0;width:0;height:0;border:0;padding:0;background:none;pointer-events:auto;cursor:pointer;transition:opacity .3s}
+.spot i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.72);border:1px solid #fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px -4px rgba(70,20,40,.5);transition:transform .35s var(--ease),background .25s}
+.spot i::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--porpora);transition:inset .3s var(--ease)}
+.spot i::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--porpora);opacity:0;animation:ring 2.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.3);opacity:0}}
+.spot span{position:absolute;left:20px;top:-15px;height:30px;padding:0 12px;border-radius:999px;display:flex;align-items:center;font-size:13.5px;font-weight:500;white-space:nowrap;background:var(--glass-strong);border:1px solid var(--edge);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .35s var(--ease);pointer-events:none}
+.spot:hover i,.spot:focus-visible i{transform:scale(1.2)}
+.spot:hover span,.spot:focus-visible span{opacity:1;transform:none}
+.spot.on i{background:var(--porpora)}
+.spot.on i::before{background:#fff}
+.spot.on i::after{animation:none}
+.spot.off{opacity:0;pointer-events:none}
+
+/* side panel */
+.panel{position:absolute;right:var(--pad);top:92px;bottom:24px;width:min(410px,calc(100% - 2*var(--pad)));border-radius:26px;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + var(--pad) + 30px));transition:transform .8s var(--ease),visibility 0s .8s;visibility:hidden;z-index:5}
+.panel.open{transform:none;visibility:visible;transition:transform .8s var(--ease)}
+.panel-scroll{overflow-y:auto;padding:26px 24px 20px;flex:1;scrollbar-width:thin}
+.panel-body{transition:opacity .25s,transform .35s var(--ease)}
+.panel-body.swap{opacity:0;transform:translateX(18px)}
+.close{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge);background:var(--glass-strong);cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .4s var(--ease)}
+.close:hover{background:#fff;transform:rotate(90deg)}
+.close svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none}
+.panel h2{font-size:1.75rem;line-height:1.08;padding-right:44px}
+.panel-lead{margin-top:12px;color:var(--soft)}
+.facts{margin-top:20px;border-top:1px solid var(--hair)}
+.fact{padding:13px 0;border-bottom:1px solid var(--hair);display:grid;grid-template-columns:104px 1fr;gap:12px;font-size:14.5px}
+.fact dt{font-weight:600}
+.fact dd{color:var(--soft)}
+.sub{font-size:13.5px;font-weight:600;margin:22px 0 8px}
+.job{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;margin-bottom:6px;border-radius:14px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.4);cursor:pointer;transition:background .25s,border-color .25s,transform .3s var(--ease)}
+.job:hover{background:rgba(255,255,255,.8);transform:translateX(-3px)}
+.job[aria-pressed="true"]{background:#fff;border-color:var(--porpora)}
+.tick{width:20px;height:20px;border-radius:50%;border:1.5px solid #bfaeb5;display:grid;place-items:center;transition:background .25s,border-color .25s}
+.tick svg{width:11px;height:11px;stroke:#fff;stroke-width:2.4;fill:none;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .3s ease}
+.job[aria-pressed="true"] .tick{background:var(--porpora);border-color:var(--porpora)}
+.job[aria-pressed="true"] .tick svg{stroke-dashoffset:0}
+.job-n{font-weight:500;font-size:15px;line-height:1.3}
+.job-n small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.job-p{font-weight:600;font-variant-numeric:tabular-nums}
+.marks{margin-top:16px;font-size:14px;color:var(--soft)}
+.marks b{color:var(--ink);font-weight:600}
+.panel-foot{padding:14px 16px 16px 24px;border-top:1px solid rgba(255,255,255,.7);display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.35)}
+.panel-foot div{margin-right:auto;line-height:1.2}
+.panel-foot small{display:block;font-size:13px;color:var(--soft)}
+.panel-foot b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.nogl{position:absolute;left:var(--pad);right:var(--pad);top:46%;text-align:center;color:var(--soft);display:none}
+
+/* ---------- sections ---------- */
+.sec{padding:clamp(64px,9vw,128px) 0}
+.h2{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.04}
+.lead{color:var(--soft);font-size:clamp(1rem,1.25vw,1.15rem);max-width:42ch;margin-top:16px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,6vw,90px);align-items:start}
+.stick{position:sticky;top:104px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.card{border-radius:26px;padding:clamp(20px,3vw,36px)}
+
+/* form */
+.form{position:relative;overflow:hidden}
+.picked{padding:14px;border-radius:16px;background:rgba(255,255,255,.55);font-size:15px}
+.picked-empty{color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px 6px 5px 12px;font-size:14px;font-weight:500;animation:pop .4s var(--ease)}
+.tag button{width:20px;height:20px;border-radius:50%;border:0;background:var(--base);cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center}
+.tag button:hover{background:var(--porpora);color:#fff}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.picked-tot{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font-weight:600}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f-wide{grid-column:1/-1}
+.f label{font-size:14px;font-weight:500}
+.f input,.f select,.f textarea{width:100%;height:50px;border:1px solid rgba(255,255,255,.9);border-radius:14px;padding:0 14px;background:rgba(255,255,255,.6);transition:border-color .2s,box-shadow .2s,background .2s}
+.f textarea{height:92px;padding:12px 14px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:0;background:#fff;border-color:var(--ink);box-shadow:0 0 0 3px rgba(181,23,63,.14)}
+.f.bad input{border-color:var(--porpora)}
+.err{font-size:13.5px;color:var(--porpora);display:none}
+.f.bad .err{display:block}
+.send{width:100%;height:54px;margin-top:20px;font-size:16px}
+.fine{font-size:13.5px;color:var(--soft);margin-top:14px}
+.done{position:absolute;inset:0;background:var(--ink);color:#fff;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:14px;clip-path:circle(0 at 50% 100%);transition:clip-path .9s var(--ease);visibility:hidden}
+.done.show{clip-path:circle(150% at 50% 100%);visibility:visible}
+.done svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:1.6}
+.done .tk{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .5s ease .55s}
+.done.show .tk{stroke-dashoffset:0}
+.done h3{font-size:clamp(1.6rem,2.6vw,2.1rem)}
+.done p{color:rgba(255,255,255,.78);max-width:40ch}
+.done .btn{align-self:flex-start;margin-top:8px;background:#fff;color:var(--ink)}
+
+/* story */
+.tl{position:relative;padding-left:38px}
+.tl-line{position:absolute;left:5px;top:10px;bottom:10px;width:1.5px;background:rgba(28,16,20,.14)}
+.tl-fill{position:absolute;inset:0 0 auto 0;height:0;background:var(--porpora)}
+.ev{position:relative;margin-bottom:14px;border-radius:22px;padding:22px 24px;opacity:.45;transform:translateX(18px);transition:opacity .6s,transform .8s var(--ease)}
+.ev.on{opacity:1;transform:none}
+.ev::before{content:"";position:absolute;left:-39px;top:30px;width:11.5px;height:11.5px;border-radius:50%;background:#fff;border:1.5px solid #cdbcc2;transition:background .4s,border-color .4s}
+.ev.on::before{background:var(--porpora);border-color:var(--porpora)}
+.ev-y{font-size:clamp(1.4rem,2.3vw,1.9rem);line-height:1.1}
+.ev-t{font-weight:600;margin-top:8px}
+.ev-d{color:var(--soft);margin-top:2px}
+
+/* visit */
+.addr{font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.2;margin-top:24px}
+.now{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font-weight:500}
+.hr{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--hair);color:var(--soft)}
+.hr:last-child{border-bottom:0}
+.hr.today{color:var(--ink);font-weight:600}
+.hr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.contacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.social{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;font-weight:500}
+.social a{text-underline-offset:4px}
+.social a:hover{color:var(--porpora)}
+.foot{padding:36px 0 44px;font-size:14px;color:var(--soft)}
+.foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px}
+.foot b{color:var(--ink);font-weight:600}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .links,.nav .status{display:none}
+  .two{grid-template-columns:1fr}
+  .stick{position:static}
+  .hero-copy{top:92px}
+  .hero.focus .hero-copy{opacity:0;transform:translateY(-12px)}
+  .hero.focus .chips{transform:translateY(90px)}
+  .hint{display:none}
+  .chips{justify-content:flex-start}
+  .quote{bottom:80px;left:var(--pad);right:var(--pad);justify-content:space-between}
+  .hero.focus .quote{opacity:0;pointer-events:none}
+  .panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:60%;transform:translateY(calc(100% + 40px))}
+  .spot span{display:none}
+}
+@media (max-width:560px){
+  .fields{grid-template-columns:1fr}
+  .brand{font-size:15.5px}
+  .fact{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><i class="grain"></i></div>
+
+<header class="nav">
+  <div class="wrap"><div class="nav-bar glass">
+    <a class="brand wide" href="#top" aria-label="Due Ruote Porpora, torna all'inizio">
+      <svg viewBox="0 0 34 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="8" cy="11" r="6.9"/><circle cx="26" cy="11" r="6.9"/></svg>
+      Due Ruote Porpora
+    </a>
+    <nav class="links" aria-label="Sezioni">
+      <a href="#top">La bici</a><a href="#prenota">Prenota</a><a href="#storia">Storia</a><a href="#visita">Dove siamo</a>
+    </nav>
+    <span class="status" aria-live="polite"><i class="dot" data-dot></i><span data-status>Orari</span></span>
+    <a class="btn btn-ink" href="#prenota">Prenota</a>
+  </div></div>
+</header>
+
+<main>
+<section class="hero" id="top" aria-label="Esplora la bici">
+  <canvas id="gl" tabindex="-1" aria-label="Modello 3D di una bici da corsa. Usa i pulsanti qui sotto per esplorare le parti."></canvas>
+  <p class="nogl" id="nogl">Il modello 3D non è disponibile su questo dispositivo. Scegli una parte dai pulsanti qui sotto.</p>
+  <div class="wrap hero-copy">
+    <h1 class="wide ld">Tocca la bici.</h1>
+    <p class="hero-sub ld ld2">Ruotala e scegli una parte: vedi cosa controlliamo in officina e quanto costa. In via Porpora 151, a Milano, dal 1989.</p>
+  </div>
+  <div class="spots" id="spots"></div>
+  <p class="hint ld ld3" id="hint"><svg viewBox="0 0 24 24"><path d="M4 12h16m-5-5 5 5-5 5"/></svg>Trascina per ruotarla</p>
+  <div class="quote glass" id="quote"><span><span id="qN"></span>, <b id="qT"></b></span><a class="btn btn-ink" href="#prenota">Prenota</a></div>
+  <div class="chips ld ld3" id="chips" role="group" aria-label="Parti della bici"></div>
+
+  <aside class="panel glass" id="panel" aria-live="polite" aria-label="Dettagli della parte">
+    <button class="close" id="close" aria-label="Chiudi"><svg viewBox="0 0 14 14"><path d="m2 2 10 10M12 2 2 12"/></svg></button>
+    <div class="panel-scroll"><div class="panel-body" id="pbody"></div></div>
+    <div class="panel-foot"><div><small id="pfN">Nessun lavoro scelto</small><b class="wide" id="pfT">0 €</b></div><a class="btn btn-ink" href="#prenota">Prenota</a></div>
+  </aside>
+</section>
+
+<section class="sec" id="prenota">
+  <div class="wrap two">
+    <div class="stick">
+      <h2 class="h2 wide rv">Prenota una riparazione</h2>
+      <p class="lead rv">Scegli i lavori toccando la bici, oppure descrivi il problema. Ti richiamiamo noi per confermare giorno e orario.</p>
+      <p class="lead rv" style="font-size:15px">L'officina ripara dal lunedì al venerdì. Il sabato il negozio è aperto, ma non si fanno riparazioni.</p>
+    </div>
+    <form class="form card glass rv" id="form" novalidate>
+      <div class="picked" id="picked"></div>
+      <div class="fields">
+        <div class="f"><label for="fn">Nome</label><input id="fn" name="nome" autocomplete="name" required><span class="err">Scrivi il tuo nome.</span></div>
+        <div class="f"><label for="ft">Telefono</label><input id="ft" name="tel" type="tel" inputmode="tel" autocomplete="tel" required><span class="err">Serve un numero per richiamarti.</span></div>
+        <div class="f"><label for="fb">Tipo di bici</label><select id="fb" name="bici"><option>City bike</option><option>Mountain bike</option><option>Corsa o gravel</option><option>E-bike</option><option>Bici da bambino</option><option>Altro</option></select></div>
+        <div class="f"><label for="fd">Quando la porti</label><input id="fd" name="giorno" type="date" required><span class="err" id="fdErr">Scegli un giorno.</span></div>
+        <div class="f f-wide"><label for="fm">Note (facoltative)</label><textarea id="fm" name="note" placeholder="Per esempio: il cambio salta sui rapporti più duri"></textarea></div>
+      </div>
+      <button class="btn btn-ink send" type="submit">Invia la richiesta</button>
+      <p class="fine">Prezzi di manodopera, IVA inclusa. I ricambi sono a parte, salvo dove indicato. Il totale definitivo te lo confermiamo quando vediamo la bici.</p>
+      <div class="done" id="done" role="status">
+        <svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25"/><path class="tk" d="m17 28 7 7 14-15"/></svg>
+        <h3 class="wide">Richiesta inviata</h3>
+        <p id="doneTxt"></p>
+        <button class="btn" type="button" id="again">Nuova richiesta</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="sec" id="storia">
+  <div class="wrap two">
+    <div class="stick">
+      <h2 class="h2 wide rv">Una famiglia sulle due ruote</h2>
+      <p class="lead rv">Prima il padre Peppino, poi i figli Michele, Claudio e Massimo. Oggi tutti e tre i fratelli lavorano ancora con le biciclette, ognuno nella propria attività.</p>
+    </div>
+    <div class="tl" id="tl">
+      <div class="tl-line"><div class="tl-fill" id="tlFill"></div></div>
+      <article class="ev glass"><p class="ev-y wide">Oltre 50 anni fa</p><p class="ev-t">Cicli Scirano, Cologno Monzese</p><p class="ev-d">Peppino Scirano apre il primo negozio. Monta e ripara biciclette di ogni tipo.</p></article>
+      <article class="ev glass"><p class="ev-y wide">Gli anni delle corse</p><p class="ev-t">Dal banco alla linea di partenza</p><p class="ev-d">Il negozio si allarga e punta sulle bici da competizione. Claudio e Massimo corrono a livello agonistico e nasce la prima società, Cicli Scirano Fanelli Alfa Romeo.</p></article>
+      <article class="ev glass"><p class="ev-y wide">1989</p><p class="ev-t">Nasce Due Ruote Porpora</p><p class="ev-d">Claudio e Michele rilevano a Milano un negozio di antica tradizione ciclistica e gli danno il nome della via.</p></article>
+      <article class="ev glass"><p class="ev-y wide">1997</p><p class="ev-t">La squadra amatoriale</p><p class="ev-d">Il negozio fonda una società amatoriale affiliata all'Udace, portata avanti finché il lavoro in officina lo ha permesso.</p></article>
+      <article class="ev glass"><p class="ev-y wide">Oggi</p><p class="ev-t">Michele, in officina</p><p class="ev-d">Dietro al banco c'è sempre lui. Con gli anni ha affinato una competenza tecnica che gli permette di preparare anche bici da gara.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="visita">
+  <div class="wrap two">
+    <div>
+      <h2 class="h2 wide rv">Passa a trovarci</h2>
+      <p class="addr wide">Via N. A. Porpora 151<br>20131 Milano</p>
+      <p class="now" aria-live="polite"><i class="dot" data-dot></i><span data-status-long>Orari di apertura</span></p>
+      <div class="contacts">
+        <a class="btn btn-ink" href="tel:+39022847956">Chiama 02 2847956</a>
+        <a class="btn btn-glass" href="https://www.google.com/maps/search/?api=1&query=Due+Ruote+Porpora+via+Porpora+151+Milano" target="_blank" rel="noopener">Apri in Google Maps</a>
+      </div>
+      <p class="social"><a href="mailto:michele.scirano@hotmail.com">michele.scirano@hotmail.com</a><a href="https://www.instagram.com/dueruoteporpora/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/dueruoteporpora/" target="_blank" rel="noopener">Facebook</a></p>
+    </div>
+    <div class="card glass rv" id="hours"></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap foot-in">
+  <span><b>Due Ruote Porpora</b> di Scirano Michele</span><span>Via N. A. Porpora 151, 20131 Milano</span><span>Tel. e fax 02 2847956</span>
+</div></footer>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = () => innerWidth <= 900;
+const eur = n => n.toLocaleString('it-IT') + ' €';
+
+/* =====================================================================
+   CONTENT
+   ===================================================================== */
+const JOBS = {
+  foratura:{n:'Riparazione foratura', d:"Camera d'aria inclusa", p:12},
+  copertone:{n:'Cambio copertone', d:'Per ruota', p:8},
+  centratura:{n:'Centratura ruota', d:'Per ruota', p:15},
+  ruota:{n:'Montaggio ruota su misura', d:'Raggiatura e centratura', p:35},
+  cambio:{n:'Regolazione cambio', p:12},
+  catena:{n:'Sostituzione catena', p:10},
+  movimento:{n:'Sostituzione movimento centrale', p:25},
+  cavi:{n:'Sostituzione cavi e guaine', p:18},
+  freni:{n:'Regolazione freni', p:10},
+  pattini:{n:'Sostituzione pattini', d:'Coppia di pattini inclusa', p:15},
+  spurgo:{n:'Spurgo freno a disco idraulico', d:'Per freno', p:25},
+  base:{n:'Tagliando Base', d:'Freni, cambio, lubrificazione, serraggi', p:35, g:'tag'},
+  completo:{n:'Tagliando Completo', d:'Il Base più centratura e pulizia trasmissione', p:65, g:'tag'},
+  revisione:{n:'Revisione totale', d:'Bici smontata, pulita e ingrassata', p:120, g:'tag'},
+  montaggio:{n:'Montaggio bici acquistata altrove', p:40},
+  sterzo:{n:'Regolazione serie sterzo', p:8},
+  nastro:{n:'Cambio nastro manubrio', d:'Nastro a parte', p:12},
+  sella:{n:'Montaggio sella nuova', d:'Sella a parte', p:5},
+  reggisella:{n:'Sblocco reggisella bloccato', p:20}
+};
+// id = part number in the 3D model. at = hotspot anchor, cam = [target, yaw, pitch, zoom]
+const PARTS = [
+  {id:1, k:'ruote', n:'Ruote e copertoni', at:[.78,.52,0], cam:[[.54,.36,0],.55,.1,.8],
+   lead:'Una ruota centrata gira senza sfiorare i pattini. Controlliamo la tensione dei raggi, il gioco dei mozzi e lo stato del battistrada.',
+   facts:[['Pressione','In città 3,5–5 bar, su una bici da corsa 6–8 bar. Il valore giusto è stampato sul fianco del copertone.'],['Da cambiare','Battistrada liscio, tagli sul fianco o forature che si ripetono.'],['Raggi','Un raggio lento si sente: pizzicato, suona più basso degli altri.']],
+   jobs:['foratura','copertone','centratura','ruota'], marks:'Pirelli, Michelin, Schwalbe, Vittoria, CST, Miche, Gipiemme'},
+  {id:2, k:'trasmissione', n:'Trasmissione', at:[-.08,.27,.07], cam:[[-.26,.31,.04],.2,.12,.72],
+   lead:'Catena, corona, pignoni e cambio si consumano insieme. Una catena tirata troppo a lungo rovina anche il resto.',
+   facts:[['Catena','La misuriamo con il calibro: tra 0,5 e 0,75% di allungamento va sostituita.'],['Durata','In media 3.000–5.000 km, meno se pedali spesso sotto la pioggia.'],['Segnali','Il cambio salta sotto sforzo, la catena fa rumore anche appena oliata.']],
+   jobs:['cambio','catena','movimento','cavi'], marks:'Shimano, Campagnolo, SRAM, Miche'},
+  {id:3, k:'freni', n:'Freni', at:[-.3,.66,0], cam:[[.4,.7,0],.95,.2,.66],
+   lead:'È il lavoro che non si rimanda. Controlliamo pattini, cavi, centratura delle pinze e corsa delle leve.',
+   facts:[['Pattini','Da cambiare quando spariscono le scanalature o resta meno di 1 mm di gomma.'],['Idraulici','Leva spugnosa o corsa lunga: serve lo spurgo, circa una volta l\'anno.'],['Cerchi','Pattini consumati rigano il cerchio. Costa meno cambiarli prima.']],
+   jobs:['freni','pattini','spurgo','cavi'], marks:'Shimano, Campagnolo, SRAM'},
+  {id:4, k:'telaio', n:'Telaio e forcella', at:[.08,.775,0], cam:[[.02,.5,0],-.4,.16,1.05],
+   lead:'Con il tagliando passiamo tutta la bici: serraggi, allineamento, forcellini e movimenti. Nella revisione totale la smontiamo pezzo per pezzo.',
+   facts:[['Ogni quanto','Un tagliando l\'anno se la usi tutti i giorni. La revisione totale dopo un inverno in strada.'],['Forcella','Controlliamo il gioco e, su quelle ammortizzate, tenute e steli.'],['Bici nuova','Se l\'hai comprata online in scatola la montiamo e la regoliamo noi.']],
+   jobs:['base','completo','revisione','montaggio'], marks:'Olympia, Torpado, Montana, Frera, MBM, RockShox'},
+  {id:5, k:'manubrio', n:'Manubrio e sterzo', at:[.56,.86,.1], cam:[[.46,.8,0],1.15,.3,.66],
+   lead:'Da qui passano tutti i comandi. Cavi che scorrono male rendono duri freni e cambio anche se il resto è a posto.',
+   facts:[['Serie sterzo','Freni davanti e senti un colpo secco? C\'è gioco da togliere.'],['Cavi','Guaine schiacciate o arrugginite: di solito si cambiano ogni due anni.'],['Nastro','Quando si scolla o si strappa lo rifacciamo in una decina di minuti.']],
+   jobs:['sterzo','cavi','nastro'], marks:'BRN, RMS, Montalbetti'},
+  {id:6, k:'sella', n:'Sella e reggisella', at:[-.27,.955,0], cam:[[-.27,.84,0],-.7,.3,.66],
+   lead:'L\'altezza giusta risparmia le ginocchia. La regoliamo insieme a te quando ritiri la bici.',
+   facts:[['Altezza','Tallone sul pedale nel punto più basso: la gamba deve essere quasi distesa.'],['Reggisella','Va ingrassato ogni tanto, altrimenti col tempo si blocca nel telaio.'],['Sella','Se dopo mezz\'ora dà fastidio, spesso è la larghezza sbagliata, non l\'imbottitura.']],
+   jobs:['sella','reggisella'], marks:'BRN, Montalbetti'}
+];
+const H = {1:[[510,750],[930,1140]],2:[[510,750],[930,1140]],3:[[510,750],[930,1140]],4:[[510,750],[930,1140]],5:[[510,750],[930,1140]],6:[[540,780]],0:[]};
+const DAYS = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+
+/* =====================================================================
+   3D BIKE (plain WebGL, no libraries)
+   ===================================================================== */
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+const mulS = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+const TAU = Math.PI * 2;
+
+function vtx(buf, p, n, c, part, gloss) { buf.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], part, gloss); }
+const lerp3 = (a, b, t) => [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, a[2] + (b[2]-a[2])*t];
+// Catmull-Rom curve through a few control points
+function smooth(p, sub = 8) {
+  const out = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[Math.max(i-1, 0)], p1 = p[i], p2 = p[i+1], p3 = p[Math.min(i+2, p.length-1)];
+    for (let k = 0; k < sub; k++) { const t = k / sub, t2 = t*t, t3 = t2*t;
+      out.push([0,1,2].map(j => .5 * (2*p1[j] + (-p0[j]+p2[j])*t + (2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2 + (-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))); }
+  }
+  out.push(p[p.length-1]); return out;
+}
+// equally spaced points along a polyline
+function resample(p, step, closed) {
+  const src = closed ? [...p, p[0]] : p, out = [src[0]]; let need = step;
+  for (let i = 0; i < src.length - 1; i++) {
+    const a = src[i], b = src[i+1], L = Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]); let pos = 0;
+    while (L - pos >= need) { pos += need; out.push(lerp3(a, b, pos / L)); need = step; }
+    need -= L - pos;
+  }
+  if (closed) { const l = out[out.length-1], f = out[0]; if (Math.hypot(l[0]-f[0], l[1]-f[1], l[2]-f[2]) < step * .6) out.pop(); if (out.length % 2) out.pop(); }
+  else out.push(src[src.length-1]);
+  return out;
+}
+// a tube swept along a list of points. r: number, array or (i, n) => radius. o.sx / o.sy squash the section.
+function tube(buf, pts, r, col, part, gloss, o = {}) {
+  const sides = o.sides || 10, closed = !!o.closed, n = pts.length, sx = o.sx || 1, sy = o.sy || 1;
+  const R = i => typeof r === 'function' ? r(i, n) : Array.isArray(r) ? r[i] : r;
+  const tan = i => norm(sub(pts[closed ? (i + 1) % n : Math.min(i + 1, n - 1)], pts[closed ? (i - 1 + n) % n : Math.max(i - 1, 0)]));
+  let t = tan(0), nr = Math.abs(t[2]) < .9 ? norm(cross(t, [0, 0, 1])) : norm(cross(t, [1, 0, 0]));
+  const rings = [];
+  for (let i = 0; i < n; i++) {
+    t = tan(i); nr = norm(sub(nr, mulS(t, dot(nr, t)))); const b = cross(t, nr), ring = [], rr = R(i);
+    for (let j = 0; j < sides; j++) { const a = j / sides * TAU, cs = Math.cos(a), sn = Math.sin(a);
+      ring.push([add(pts[i], add(mulS(nr, cs * rr * sx), mulS(b, sn * rr * sy))), norm(add(mulS(nr, cs / sx), mulS(b, sn / sy)))]); }
+    rings.push(ring);
+  }
+  const put = v => vtx(buf, v[0], v[1], col, part, gloss);
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const A = rings[i], B = rings[(i + 1) % n];
+    for (let j = 0; j < sides; j++) { const k = (j + 1) % sides; put(A[j]); put(A[k]); put(B[k]); put(A[j]); put(B[k]); put(B[j]); }
+  }
+  if (!closed && o.caps !== false) [[0, -1], [n - 1, 1]].forEach(([i, s]) => {
+    const nn = mulS(tan(i), s), ring = rings[i];
+    for (let j = 0; j < sides; j++) { const k = (j + 1) % sides; vtx(buf, pts[i], nn, col, part, gloss); vtx(buf, ring[j][0], nn, col, part, gloss); vtx(buf, ring[k][0], nn, col, part, gloss); }
+  });
+}
+function blob(buf, c, rad, col, part, gloss, seg = 14) {
+  const P = (u, v) => { const th = u * Math.PI, ph = v * TAU, s = [Math.sin(th)*Math.cos(ph), Math.cos(th), Math.sin(th)*Math.sin(ph)];
+    return [[c[0]+s[0]*rad[0], c[1]+s[1]*rad[1], c[2]+s[2]*rad[2]], norm([s[0]/rad[0], s[1]/rad[1], s[2]/rad[2]])]; };
+  for (let i = 0; i < seg; i++) for (let j = 0; j < seg * 2; j++) {
+    const a = P(i/seg, j/(seg*2)), b = P((i+1)/seg, j/(seg*2)), c2 = P((i+1)/seg, (j+1)/(seg*2)), d = P(i/seg, (j+1)/(seg*2));
+    [a, b, c2, a, c2, d].forEach(v => vtx(buf, v[0], v[1], col, part, gloss));
+  }
+}
+const circle = (cx, cy, z, R, n, a0 = 0, a1 = TAU) => { const full = Math.abs(a1 - a0 - TAU) < 1e-6, out = []; for (let i = 0; i < (full ? n : n + 1); i++) { const a = a0 + (a1 - a0) * i / n; out.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, z]); } return out; };
+// toothed ring (chainring, sprocket, jockey wheel)
+function gear(buf, cx, cy, z, R, teeth, thick, col, part, gloss, tooth = .0035) {
+  const n = teeth * 4, pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU, rr = R + (i % 4 < 2 ? tooth : 0); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, z]); }
+  tube(buf, pts, thick * 2.2, col, part, gloss, {closed:true, sides:6, sy:.45});
+}
+
+const C = {frame:[.70,.07,.22], cream:[.93,.90,.83], silver:[.80,.81,.84], chrome:[.90,.91,.94], steel:[.50,.51,.55], dark:[.12,.10,.11], rubber:[.17,.16,.17], tyre:[.075,.068,.075], tan:[.63,.47,.31], leather:[.38,.21,.13], bottle:[.96,.96,.97]};
+const WR = .335, HUBY = .335, REAR = [-.49, HUBY, 0], FRONT = [.54, HUBY, 0], BB = [-.08, .27, 0];
+
+function buildWheel() {
+  const b = [];
+  tube(b, circle(0, 0, 0, .3185, 96), .0165, C.tyre, 1, .1, {closed:true, sides:14});
+  [-1, 1].forEach(s => tube(b, circle(0, 0, s * .0105, .307, 96), .0085, C.tan, 1, .12, {closed:true, sides:8}));
+  for (let i = 0; i < 110; i++) { const a = i / 110 * TAU;                                  // fine tread ribs
+    tube(b, [[Math.cos(a)*.3326, Math.sin(a)*.3326, -.009], [Math.cos(a)*.3343, Math.sin(a)*.3343, 0], [Math.cos(a)*.3326, Math.sin(a)*.3326, .009]], .001, C.tyre, 1, .05, {sides:4, caps:false}); }
+  tube(b, circle(0, 0, 0, .2915, 96), .0088, C.chrome, 1, 1.25, {closed:true, sides:10, sx:1.55, sy:1.08});
+  tube(b, [[0,0,-.05],[0,0,-.04],[0,0,-.034],[0,0,-.029],[0,0,-.024],[0,0,.024],[0,0,.029],[0,0,.034],[0,0,.04],[0,0,.05]], [.006,.008,.012,.022,.0125,.0125,.022,.012,.008,.006], C.chrome, 1, 1.2, {sides:18});
+  for (let i = 0; i < 32; i++) {
+    const a = i / 32 * TAU, side = i % 2 ? 1 : -1, lead = (i % 4 < 2 ? 1 : -1) * .78, rim = [Math.cos(a) * .2795, Math.sin(a) * .2795, 0];
+    tube(b, [[Math.cos(a + lead) * .02, Math.sin(a + lead) * .02, side * .0295], rim], .0011, C.chrome, 1, .9, {sides:4, caps:false});
+    blob(b, [Math.cos(a) * .2775, Math.sin(a) * .2775, 0], [.0028, .0028, .0028], C.silver, 1, .8, 3);
+  }
+  tube(b, [[.279, 0, 0], [.252, 0, 0]], .0027, C.chrome, 1, 1, {sides:6});
+  tube(b, [[.252, 0, 0], [.243, 0, 0]], .0034, C.dark, 1, .3, {sides:6});
+  tube(b, [[0,0,-.004],[0,0,.004]], .3, C.dark, 1, -1, {sides:28});              // invisible, for picking between spokes
+  return b;
+}
+
+function buildBody() {
+  const b = [], F = C.frame, z = .047;
+  const stTop = [-.232, .767, 0], htTop = [.337, .805, 0], htBot = [.375, .68, 0], dtTop = [.371, .695, 0];
+  const st = t => lerp3(BB, stTop, t), dt = t => lerp3(BB, dtTop, t);
+
+  /* ---- frame (4) ---- */
+  tube(b, [[BB[0],BB[1],-.036],[BB[0],BB[1],-.033],[BB[0],BB[1],.033],[BB[0],BB[1],.036]], [.021,.0245,.0245,.021], F, 4, 1, {sides:20});
+  tube(b, [BB, stTop], .0165, F, 4, 1, {sides:18});
+  tube(b, [st(.4), st(.74)], .0171, C.cream, 4, .8, {sides:18, caps:false});
+  tube(b, [BB, dtTop], .0195, F, 4, 1, {sides:18});
+  tube(b, [dt(.42), dt(.8)], .0201, C.cream, 4, .8, {sides:18, caps:false});
+  tube(b, [[-.228, .752, 0], [.342, .79, 0]], .015, F, 4, 1, {sides:18});
+  tube(b, [htBot, htTop], .0205, C.cream, 4, .8, {sides:20});
+  [[[.379,.667,0],[.371,.693,0]], [[.341,.792,0],[.334,.816,0]]].forEach(l => tube(b, l, .0228, F, 4, 1, {sides:20}));       // head lugs
+  blob(b, [.378, .742, 0], [.012, .02, .012], C.chrome, 4, 1.2, 8);                                                           // head badge
+  tube(b, [st(.955), [-.2345, .775, 0]], .0195, F, 4, 1, {sides:18});                                                         // seat lug
+  [-1, 1].forEach(s => {
+    tube(b, smooth([[-.226, .746, s*.013], [-.262, .69, s*.03], [-.3, .626, s*.05], [-.42, .44, s*.062], [REAR[0], REAR[1], s*.064]], 4), (i, n) => .0088 - .002 * i / n, F, 4, 1, {sides:10});
+    const cs = smooth([[BB[0]-.012, BB[1], s*.03], [-.2, .288, s*.05], [-.3, .305, s*.058], [-.4, .32, s*.063], [REAR[0], REAR[1], s*.064]], 4);
+    tube(b, cs, (i, n) => .0112 - .0034 * i / n, s > 0 ? C.chrome : F, 4, s > 0 ? 1.3 : 1, {sides:10});
+    blob(b, [REAR[0], REAR[1], s*.064], [.017, .017, .0045], C.chrome, 4, 1.2, 8);
+    // fork blade: painted top, chromed tip
+    const fk = smooth([[.384, .658, s*.05], [.418, .575, s*.052], [.458, .49, s*.052], [.505, .405, s*.052], [FRONT[0], FRONT[1], s*.052]], 6), cut = Math.round(fk.length * .58);
+    tube(b, fk.slice(0, cut + 1), i => .0138 - .0048 * i / fk.length, F, 4, 1, {sides:12});
+    tube(b, fk.slice(cut), i => .0138 - .0048 * (i + cut) / fk.length - .0005, C.chrome, 4, 1.3, {sides:12});
+    blob(b, [FRONT[0], FRONT[1], s*.052], [.014, .014, .0045], C.chrome, 4, 1.2, 8);
+  });
+  tube(b, smooth([[.384, .652, -.056], [.384, .668, -.03], [.384, .672, 0], [.384, .668, .03], [.384, .652, .056]], 4), .015, F, 4, 1, {sides:12});   // fork crown
+  tube(b, [[-.262, .688, -.03], [-.262, .688, .03]], .0055, F, 4, 1, {sides:8});                                                                    // brake bridge
+  tube(b, [[-.2, .288, -.05], [-.2, .288, .05]], .0055, F, 4, 1, {sides:8});                                                                        // chainstay bridge
+  // quick releases
+  [[FRONT, .052], [REAR, .064]].forEach(([h, w]) => {
+    blob(b, [h[0], h[1], w + .014], [.0105, .0105, .008], C.chrome, 4, 1.2, 8);
+    blob(b, [h[0], h[1], -w - .012], [.009, .009, .009], C.chrome, 4, 1.2, 8);
+    tube(b, smooth([[h[0], h[1], -w - .014], [h[0] - .012, h[1] + .02, -w - .02], [h[0] - .02, h[1] + .055, -w - .016]], 4), [.0045,.0045,.0045,.0045,.0052,.006,.006,.0055,.004], C.chrome, 4, 1.2, {sides:8, sy:.6});
+  });
+  // bottle cage + bottle on the down tube
+  const dd = norm(sub(dtTop, BB)), dn = [-dd[1], dd[0], 0], on = (t, h, zz) => [BB[0] + (dtTop[0]-BB[0])*t + dn[0]*h, BB[1] + (dtTop[1]-BB[1])*t + dn[1]*h, zz];
+  tube(b, [on(.3,.058,0), on(.315,.058,0), on(.52,.058,0), on(.545,.058,0), on(.565,.058,0), on(.6,.058,0)], [.026,.0365,.0365,.03,.0185,.017], C.bottle, 4, .5, {sides:20});
+  tube(b, [on(.6,.058,0), on(.635,.058,0), on(.65,.058,0)], [.0195,.0195,.012], C.dark, 4, .4, {sides:16});
+  [-1, 1].forEach(s => tube(b, smooth([on(.33,.02,s*.008), on(.325,.04,s*.034), on(.4,.07,s*.04), on(.5,.085,s*.034), on(.56,.07,s*.03), on(.585,.025,s*.008)], 5), .0026, C.chrome, 4, 1.2, {sides:6}));
+  tube(b, smooth([on(.31,.022,0), on(.29,.03,0), on(.287,.06,0), on(.3,.085,0)], 4), .0026, C.chrome, 4, 1.2, {sides:6});
+
+  /* ---- saddle and seatpost (6) ---- */
+  tube(b, [st(.985), [-.2365, .786, 0]], .0205, C.chrome, 6, 1.2, {sides:18});
+  tube(b, [[-.236, .781, -.012], [-.236, .781, -.03]], .0045, C.steel, 6, .9, {sides:8});
+  tube(b, [stTop, [-.268, .892, 0]], .0125, C.chrome, 6, 1.3, {sides:16});
+  blob(b, [-.27, .9, 0], [.024, .011, .019], C.silver, 6, 1, 10);
+  [-1, 1].forEach(s => tube(b, smooth([[-.365, .922, s*.034], [-.335, .907, s*.024], [-.27, .906, s*.021], [-.2, .907, s*.016], [-.152, .918, s*.006]], 5), .0033, C.chrome, 6, 1.2, {sides:6}));
+  tube(b, smooth([[-.392, .943, 0], [-.378, .938, 0], [-.345, .933, 0], [-.3, .93, 0], [-.25, .929, 0], [-.2, .9285, 0], [-.155, .927, 0], [-.123, .924, 0]], 5),
+       (i, n) => { const t = i / (n - 1); return t < .12 ? .03 + .042 * (t / .12) : t < .3 ? .072 : .072 - .058 * Math.pow((t - .3) / .7, .75); }, C.leather, 6, .55, {sides:18, sx:.3});
+  [-.035, 0, .035].forEach(zz => blob(b, [-.39, .944, zz], [.004, .004, .004], C.chrome, 6, 1.2, 4));
+
+  /* ---- cockpit (5) ---- */
+  tube(b, [[.334, .816, 0], [.3315, .826, 0]], .0175, C.chrome, 5, 1.2, {sides:18});
+  tube(b, [[.3315, .826, 0], [.3285, .837, 0]], .0168, C.steel, 5, .9, {sides:18});
+  tube(b, [[.3285, .837, 0], [.322, .862, 0]], .0172, C.silver, 5, 1.1, {sides:18});
+  blob(b, [.3215, .864, 0], [.015, .006, .015], C.dark, 5, .5, 8);
+  tube(b, [[.326, .85, 0], [.36, .862, 0], [.44, .874, 0], [.455, .875, 0]], [.0165,.015,.0145,.019], C.silver, 5, 1.1, {sides:16});
+  tube(b, [[.455, .875, -.021], [.455, .875, .021]], .0195, C.silver, 5, 1.1, {sides:18});
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([u, v]) => blob(b, [.474, .875 + u*.012, v*.013], [.004, .004, .004], C.steel, 5, .9, 4));
+  const half = s => [[.455,.875,s*.03],[.455,.875,s*.17],[.462,.875,s*.198],[.49,.874,s*.208],[.535,.868,s*.21],[.562,.845,s*.21],[.572,.8,s*.21],[.56,.758,s*.21],[.525,.734,s*.21],[.475,.728,s*.21],[.425,.728,s*.21]];
+  tube(b, [[.455,.875,-.05], [.455,.875,.05]], .0128, C.chrome, 5, 1.2, {sides:14});
+  [-1, 1].forEach(s => {
+    const path = resample(smooth([[.455,.875,s*.048], ...half(s).slice(1)], 6), .0085);
+    tube(b, path, i => i % 2 ? .0131 : .0119, C.dark, 5, .22, {sides:12});                // wrapped bar tape
+    blob(b, [.423, .728, s*.21], [.006, .0125, .0125], C.chrome, 5, 1.2, 8);
+  });
+
+  /* ---- brakes (3) ---- */
+  [-1, 1].forEach(s => {
+    tube(b, smooth([[.535, .868, s*.21], [.552, .884, s*.21], [.572, .9, s*.21], [.59, .905, s*.21], [.6, .892, s*.21]], 4), [.014,.017,.019,.02,.02,.019,.018,.017,.016,.016,.016,.015,.014,.013,.012,.011,.009], C.rubber, 3, .25, {sides:12, sy:.8});
+    tube(b, smooth([[.596, .888, s*.21], [.612, .85, s*.209], [.613, .8, s*.208], [.6, .757, s*.207]], 5), (i, n) => .0075 - .003 * i / n, C.chrome, 3, 1.3, {sides:8, sy:.75});
+  });
+  const caliper = (hub, at) => {
+    const u = norm([at[0]-hub[0], at[1]-hub[1], 0]), w = [-u[1], u[0], 0], P = (k, zz, side = 0) => [at[0] + u[0]*k + w[0]*side, at[1] + u[1]*k + w[1]*side, zz];
+    tube(b, smooth([P(-.06,-.028), P(-.03,-.031), P(0,-.03), P(.014,-.018), P(.02,0), P(.014,.018), P(0,.03), P(-.03,.031), P(-.06,.028)], 4), .006, C.chrome, 3, 1.3, {sides:8, sy:.7});
+    tube(b, smooth([P(.02,0), P(.03,.02), P(.02,.042), P(-.005,.046)], 4), .0048, C.chrome, 3, 1.3, {sides:8});
+    [-1, 1].forEach(s => { tube(b, [P(-.055, s*.027, -.02), P(-.055, s*.027, .02)], .0062, C.silver, 3, 1, {sides:8, sy:.8}); tube(b, [P(-.055, s*.02, -.019), P(-.055, s*.02, .019)], .0055, C.rubber, 3, .15, {sides:8}); });
+    blob(b, P(.02, 0), [.011, .011, .014], C.chrome, 3, 1.2, 8);
+    tube(b, [P(-.005, .046), P(.012, .046)], .0042, C.steel, 3, .9, {sides:8});
+    return P(.012, .046);
+  };
+  const fCal = caliper(FRONT, [.392, .672, 0]), rCal = caliper(REAR, [-.303, .63, 0]);
+  const cable = (pts, part) => tube(b, smooth(pts, 7), .0024, C.rubber, part, .3, {sides:6});
+  cable([[.6, .9, .2], [.585, .95, .13], [.5, .93, .06], [.44, .82, .05], fCal], 3);
+  cable([[.6, .9, -.2], [.58, .95, -.12], [.47, .93, -.04], [.36, .815, -.014], [.3, .772, -.012], [0, .752, -.012], [-.19, .736, -.01], [-.25, .7, 0], rCal], 3);
+
+  /* ---- drivetrain (2) ---- */
+  gear(b, BB[0], BB[1], z, .098, 50, .0026, C.chrome, 2, 1.3);
+  tube(b, circle(BB[0], BB[1], z, .088, 64), .0065, C.chrome, 2, 1.3, {closed:true, sides:8, sy:.35});
+  gear(b, BB[0], BB[1], z - .009, .074, 38, .0024, C.steel, 2, 1.1);
+  tube(b, circle(BB[0], BB[1], z - .009, .066, 48), .005, C.steel, 2, 1.1, {closed:true, sides:8, sy:.35});
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - .42;
+    tube(b, [[BB[0], BB[1], z + .009], [BB[0] + Math.cos(a)*.045, BB[1] + Math.sin(a)*.045, z + .004], [BB[0] + Math.cos(a)*.086, BB[1] + Math.sin(a)*.086, z]], [.013,.0085,.007], C.chrome, 2, 1.3, {sides:8, sy:.5});
+    blob(b, [BB[0] + Math.cos(a)*.084, BB[1] + Math.sin(a)*.084, z + .004], [.0045, .0045, .003], C.steel, 2, 1, 4); }
+  const ca = -.42;
+  [[1, ca], [-1, ca + Math.PI]].forEach(([s, a]) => {
+    const e = [BB[0] + Math.cos(a)*.17, BB[1] + Math.sin(a)*.17];
+    tube(b, [[BB[0], BB[1], s*.062], lerp3([BB[0], BB[1], s*.064], [e[0], e[1], s*.07], .5), [e[0], e[1], s*.07]], [.0165,.0115,.0125], C.chrome, 2, 1.3, {sides:10, sy:.6});
+    blob(b, [BB[0], BB[1], s*.071], [.011, .011, .005], C.dark, 2, .5, 8);
+    tube(b, [[e[0], e[1], s*.07], [e[0], e[1], s*.145]], .0048, C.steel, 2, 1, {sides:8});
+    tube(b, [[e[0], e[1], s*.082], [e[0], e[1], s*.14]], .0085, C.dark, 2, .5, {sides:10});
+    const pz = s * .112;                                                                // pedal cage
+    tube(b, [[e[0]-.042, e[1]+.004, pz-.03], [e[0]+.042, e[1]+.004, pz-.03], [e[0]+.048, e[1]+.004, pz], [e[0]+.042, e[1]+.004, pz+.03], [e[0]-.042, e[1]+.004, pz+.03], [e[0]-.048, e[1]+.004, pz]], .0032, C.chrome, 2, 1.2, {closed:true, sides:6});
+    tube(b, [[e[0]-.042, e[1]-.006, pz-.03], [e[0]+.042, e[1]-.006, pz-.03], [e[0]+.048, e[1]-.006, pz], [e[0]+.042, e[1]-.006, pz+.03], [e[0]-.042, e[1]-.006, pz+.03], [e[0]-.048, e[1]-.006, pz]], .0032, C.chrome, 2, 1.2, {closed:true, sides:6});
+  });
+  tube(b, [[BB[0], BB[1], -.064], [BB[0], BB[1], .068]], .0105, C.steel, 2, 1, {sides:12});
+  for (let i = 0; i < 9; i++) gear(b, REAR[0], REAR[1], .0285 + i * .0036, .051 - i * .0033, 26 - i * 2, .0011, i % 2 ? C.steel : C.silver, 2, 1.1, .0026);   // cassette
+  tube(b, [[REAR[0], REAR[1], .026], [REAR[0], REAR[1], .061]], .019, C.steel, 2, 1, {sides:16});
+  blob(b, [REAR[0], REAR[1], .062], [.012, .012, .004], C.silver, 2, 1.1, 8);
+  // front derailleur
+  tube(b, [st(.3), st(.33)], .0188, C.silver, 2, 1.1, {sides:16});
+  tube(b, [add(st(.315), [0, 0, .017]), [BB[0] - .028, BB[1] + .112, .04]], .006, C.silver, 2, 1.1, {sides:8});
+  [z - .013, z + .011].forEach(zz => tube(b, circle(BB[0], BB[1], zz, .109, 14, .95, 2.15), .0058, C.chrome, 2, 1.3, {sides:8, sy:.3}));
+  tube(b, [[BB[0] + Math.cos(2.1)*.112, BB[1] + Math.sin(2.1)*.112, z - .013], [BB[0] + Math.cos(2.1)*.112, BB[1] + Math.sin(2.1)*.112, z + .011]], .003, C.chrome, 2, 1.2, {sides:6});
+  // rear derailleur
+  const p1 = [-.468, .245], p2 = [-.448, .176];
+  tube(b, [[REAR[0], REAR[1] - .012, .07], [-.486, .3, .07]], [.008,.01], C.silver, 2, 1.1, {sides:10});
+  blob(b, [-.482, .292, .068], [.017, .021, .012], C.silver, 2, 1.1, 10);
+  tube(b, [[-.482, .285, .068], [p1[0], p1[1], .061]], .008, C.silver, 2, 1.1, {sides:8, sy:.6});
+  [z - .009, z + .009].forEach(zz => tube(b, [[p1[0] - .004, p1[1] + .012, zz], [p1[0], p1[1], zz], [p2[0], p2[1], zz], [p2[0] + .004, p2[1] - .012, zz]], .0085, C.chrome, 2, 1.2, {sides:8, sy:.22}));
+  [p1, p2].forEach(p => { gear(b, p[0], p[1], z, .017, 11, .0016, C.dark, 2, .5, .003); blob(b, [p[0], p[1], z], [.006, .006, .011], C.steel, 2, 1, 6); });
+  // chain: alternating wide and narrow links
+  const chain = resample([
+    ...circle(BB[0], BB[1], z, .1, 24, -Math.PI/2 - .08, Math.PI/2 + .14),
+    ...circle(REAR[0], REAR[1], z, .042, 12, Math.PI/2 + .14, Math.PI * 1.25),
+    ...circle(p1[0], p1[1], z, .0205, 8, Math.PI * .1, -Math.PI * .75),
+    ...circle(p2[0], p2[1], z, .0205, 8, Math.PI * .75, Math.PI * 1.5)
+  ], .0063, true);
+  tube(b, chain, i => i % 2 ? .0049 : .0031, C.steel, 2, 1, {closed:true, sides:6, sy:.75});
+  // gear cable to the rear derailleur
+  tube(b, smooth([[.59, .9, .205], [.56, .94, .14], [.47, .9, .07], [.385, .74, .03], [.36, .675, .024], dt(.5).map((v, i) => i === 2 ? .022 : v - (i === 1 ? .018 : 0)), [BB[0] + .02, BB[1] - .02, .03], [-.2, .272, .058], [-.4, .305, .07], [-.46, .31, .074], [-.486, .3, .078]], 7), .0022, C.rubber, 2, .3, {sides:6});
+  return b;
+}
+
+// --- tiny matrix helpers (column-major) ---
+const M = {
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3]; return o; },
+  persp(f, asp, n, fr) { const t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (fr + n) / (n - fr); o[11] = -1; o[14] = 2 * fr * n / (n - fr); return o; },
+  look(e, t, up) { const zz = norm(sub(e, t)), xx = norm(cross(up, zz)), yy = cross(zz, xx); return new Float32Array([xx[0], yy[0], zz[0], 0, xx[1], yy[1], zz[1], 0, xx[2], yy[2], zz[2], 0, -dot(xx, e), -dot(yy, e), -dot(zz, e), 1]); },
+  wheel(c, a) { const s = Math.sin(a), k = Math.cos(a); return new Float32Array([k, s, 0, 0, -s, k, 0, 0, 0, 0, 1, 0, c[0], c[1], c[2], 1]); },
+  id: new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1])
+};
+
+const VS = `attribute vec3 aP,aN,aC;attribute vec2 aM;uniform mat4 uVP,uMod;uniform vec2 uShift;uniform mediump float uMode;uniform mediump vec3 uL;
+varying vec3 vN,vW,vC;varying vec2 vM;
+void main(){vec4 w=uMod*vec4(aP,1.);
+ if(uMode>1.5){w.x-=uL.x/uL.y*w.y;w.z-=uL.z/uL.y*w.y;w.y=0.;}
+ vW=w.xyz;vN=mat3(uMod)*aN;vC=aC;vM=aM;
+ vec4 p=uVP*w;p.xy+=uShift*p.w;
+ if(aM.y<0.&&(uMode<.5||uMode>1.5))p=vec4(2.,2.,2.,1.);
+ gl_Position=p;}`;
+const FS = `precision mediump float;varying vec3 vN,vW,vC;varying vec2 vM;uniform float uMode,uActive,uHover,uFade;uniform vec3 uEye,uL;
+void main(){
+ if(uMode>1.5){gl_FragColor=vec4(0.,0.,0.,.042);return;}
+ if(uMode>.5){gl_FragColor=vec4(vM.x/255.,0.,0.,1.);return;}
+ vec3 N=normalize(vN),V=normalize(uEye-vW);if(dot(N,V)<0.)N=-N;
+ float dim=(uActive>.5&&abs(vM.x-uActive)>.5)?uFade:0.;
+ vec3 base=mix(vC,vec3(.95,.91,.93),dim*.9);float gl=vM.y*(1.-dim*.75);
+ vec3 L=normalize(uL);
+ float d=max(dot(N,L),0.),d2=max(dot(N,normalize(vec3(-.6,.25,-.55))),0.);
+ vec3 hemi=mix(vec3(.46,.38,.43),vec3(1.,.97,.98),N.y*.5+.5);
+ vec3 c=base*mix(hemi*.66+d*.72+d2*.22,vec3(.9)+d*.12,dim);
+ c+=pow(max(dot(N,normalize(L+V)),0.),70.)*gl*.9;
+ c+=pow(1.-max(dot(N,V),0.),3.)*.2*(.35+gl);
+ vec3 Rf=reflect(-V,N);c+=(smoothstep(-.15,.55,Rf.y)*.16+smoothstep(.72,.96,Rf.y)*.3-smoothstep(.1,-.6,Rf.y)*.12)*gl*mix(vec3(1.),base,.35);
+ if(uHover>.5&&abs(vM.x-uHover)<.5&&dim<.5)c+=.07;
+ gl_FragColor=vec4(c,1.);}`;
+
+const canvas = $('#gl'), hero = $('#top');
+const gl = canvas.getContext('webgl', {antialias:true, alpha:true, stencil:true, premultipliedAlpha:true});
+const cam = {yaw:.95, pitch:.3, zoom:1.5, t:[.02,.47,0], sx:.07, sy:-.05, fade:0};   // current
+const HOME = () => narrow() ? [0, -.06] : [.07, -.05];
+const HOMEZ = () => narrow() ? .74 : 1;
+const goal = {yaw:narrow() ? .9 : .42, pitch:.13, zoom:HOMEZ(), t:[.02,.47,0], sx:HOME()[0], sy:HOME()[1], fade:0};    // target
+let active = 0, hover = 0, VP = M.id, W = 1, Hh = 1, dpr = 1, lastTouch = performance.now(), spin = 0, spinV = calm ? 0 : 9;
+let prog, loc = {}, meshes = [], fbo = null, fboTex, fboDepth, heroOn = true, dirty = true;
+
+function initGL() {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  ['uVP','uMod','uShift','uMode','uL','uActive','uHover','uFade','uEye'].forEach(n => loc[n] = gl.getUniformLocation(prog, n));
+  ['aP','aN','aC','aM'].forEach(n => loc[n] = gl.getAttribLocation(prog, n));
+  const mk = data => { const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return {buf, n:data.length / 11}; };
+  const wheel = mk(buildWheel()), body = mk(buildBody());
+  meshes = [{m:body, mod:() => M.id}, {m:wheel, mod:() => M.wheel(REAR, -spin)}, {m:wheel, mod:() => M.wheel(FRONT, -spin)}];
+  gl.uniform3f(loc.uL, .35, .85, .55);
+  fbo = gl.createFramebuffer(); fboTex = gl.createTexture(); fboDepth = gl.createRenderbuffer();
+}
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; Hh = canvas.clientHeight;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(Hh * dpr);
+  gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, canvas.width, canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, fboDepth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, canvas.width, canvas.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fboDepth);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); dirty = true;
+}
+function drawMeshes(mode) {
+  gl.uniform1f(loc.uMode, mode);
+  meshes.forEach(({m, mod}) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+    [['aP',3,0],['aN',3,12],['aC',3,24],['aM',2,36]].forEach(([n, s, o]) => { gl.enableVertexAttribArray(loc[n]); gl.vertexAttribPointer(loc[n], s, gl.FLOAT, false, 44, o); });
+    gl.uniformMatrix4fv(loc.uMod, false, mod()); gl.drawArrays(gl.TRIANGLES, 0, m.n);
+  });
+}
+function setCamera() {
+  const fov = 28 * Math.PI / 180, asp = W / Hh, tv = Math.tan(fov / 2);
+  const base = Math.max(.86 / tv, 1.08 / (tv * asp)), dist = base * cam.zoom;
+  const eye = [cam.t[0] + dist * Math.sin(cam.yaw) * Math.cos(cam.pitch), cam.t[1] + dist * Math.sin(cam.pitch), cam.t[2] + dist * Math.cos(cam.yaw) * Math.cos(cam.pitch)];
+  VP = M.mul(M.persp(fov, asp, .1, 40), M.look(eye, cam.t, [0, 1, 0]));
+  gl.uniformMatrix4fv(loc.uVP, false, VP); gl.uniform2f(loc.uShift, cam.sx, cam.sy); gl.uniform3f(loc.uEye, eye[0], eye[1], eye[2]);
+  gl.uniform1f(loc.uActive, active); gl.uniform1f(loc.uHover, hover); gl.uniform1f(loc.uFade, cam.fade);
+}
+function render() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0, 0, 0, 0); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+  setCamera();
+  // flat shadow on the floor, stencilled so overlapping parts do not darken twice
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
+  [[.35,.55],[.31,.6],[.39,.5],[.33,.47],[.37,.63]].forEach(([lx, lz], i) => { if (i) gl.clear(gl.STENCIL_BUFFER_BIT); gl.uniform3f(loc.uL, lx, .85, lz); drawMeshes(2); });
+  gl.uniform3f(loc.uL, .35, .85, .55);
+  gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+  drawMeshes(0);
+}
+function pick(x, y) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  setCamera(); drawMeshes(1);
+  const px = new Uint8Array(4); gl.readPixels(Math.round(x * dpr), Math.round((Hh - y) * dpr), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); return px[0];
+}
+function project(p) {
+  const x = VP[0]*p[0] + VP[4]*p[1] + VP[8]*p[2] + VP[12], y = VP[1]*p[0] + VP[5]*p[1] + VP[9]*p[2] + VP[13], w = VP[3]*p[0] + VP[7]*p[1] + VP[11]*p[2] + VP[15];
+  return w <= 0 ? null : [(x / w + cam.sx) * .5 * W + W / 2, (1 - (y / w + cam.sy)) * .5 * Hh];
+}
+
+/* =====================================================================
+   EXPLORER UI
+   ===================================================================== */
+const spots = $('#spots'), chips = $('#chips'), panel = $('#panel'), pbody = $('#pbody');
+spots.innerHTML = PARTS.map(p => `<button class="spot" data-part="${p.id}" aria-label="${p.n}"><i></i><span>${p.n}</span></button>`).join('');
+chips.innerHTML = PARTS.map(p => `<button class="chip" data-part="${p.id}" aria-pressed="false">${p.n}</button>`).join('');
+const spotEls = $$('.spot');
+
+const picked = new Set();
+const jobRow = id => { const j = JOBS[id]; return `<button class="job" type="button" data-job="${id}" aria-pressed="${picked.has(id)}"><span class="tick"><svg viewBox="0 0 12 12"><path d="m2 6.4 2.7 2.7L10 3.4"/></svg></span><span class="job-n">${j.n}${j.d ? `<small>${j.d}</small>` : ''}</span><span class="job-p">${eur(j.p)}</span></button>`; };
+function fillPanel(p) {
+  pbody.innerHTML = `<h2 class="wide">${p.n}</h2><p class="panel-lead">${p.lead}</p>
+    <dl class="facts">${p.facts.map(f => `<div class="fact"><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>
+    <p class="sub">Lavori e prezzi</p>${p.jobs.map(jobRow).join('')}
+    <p class="marks"><b>Marchi</b> ${p.marks}</p>`;
+}
+function nearest(to, from) { let d = (to - from) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return from + d; }
+function openPart(id) {
+  const p = PARTS.find(x => x.id === id); if (!p) return;
+  const was = active; active = id; lastTouch = performance.now();
+  goal.t = p.cam[0]; goal.yaw = nearest(p.cam[1], goal.yaw); goal.pitch = p.cam[2]; goal.zoom = p.cam[3] * (narrow() ? .6 : 1); goal.fade = 1;
+  goal.sx = narrow() ? 0 : -Math.min(.3, 440 / W); goal.sy = narrow() ? .5 : 0;
+  hero.classList.add('focus'); $('#hint').classList.add('gone');
+  $$('.chip').forEach(c => c.setAttribute('aria-pressed', +c.dataset.part === id));
+  spotEls.forEach(s => s.classList.toggle('on', +s.dataset.part === id));
+  if (was && panel.classList.contains('open')) { pbody.classList.add('swap'); setTimeout(() => { fillPanel(p); $('.panel-scroll').scrollTop = 0; pbody.classList.remove('swap'); }, calm ? 0 : 220); }
+  else { fillPanel(p); panel.classList.add('open'); }
+  dirty = true;
+}
+function closePart() {
+  if (!active) return;
+  goal.fade = 0; goal.t = [.02,.47,0]; goal.zoom = HOMEZ(); goal.pitch = .13; [goal.sx, goal.sy] = HOME();
+  panel.classList.remove('open'); hero.classList.remove('focus');
+  $$('.chip').forEach(c => c.setAttribute('aria-pressed', false)); spotEls.forEach(s => s.classList.remove('on'));
+  setTimeout(() => { if (goal.fade === 0) { active = 0; dirty = true; } }, 500);
+  lastTouch = performance.now(); dirty = true;
+}
+chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) (+b.dataset.part === active && goal.fade ? closePart() : openPart(+b.dataset.part)); });
+spots.addEventListener('click', e => { const b = e.target.closest('.spot'); if (b) openPart(+b.dataset.part); });
+$('#close').addEventListener('click', closePart);
+addEventListener('keydown', e => { if (e.key === 'Escape') closePart(); });
+$$('.panel-foot a, .quote a').forEach(a => a.addEventListener('click', () => setTimeout(closePart, 400)));
+
+// --- pointer: drag to rotate, click to select ---
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, yaw:goal.yaw, pitch:goal.pitch, moved:false, id:e.pointerId}; canvas.setPointerCapture(e.pointerId); canvas.classList.add('grabbing'); });
+canvas.addEventListener('pointermove', e => {
+  const r = canvas.getBoundingClientRect();
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 5) { drag.moved = true; $('#hint').classList.add('gone'); }
+    goal.yaw = drag.yaw - dx * .0062; goal.pitch = Math.max(-.12, Math.min(.95, drag.pitch + dy * .004));
+    spinV += Math.abs(dx) * .0006; lastTouch = performance.now(); dirty = true;
+  } else if (e.pointerType === 'mouse' && gl) {
+    const h = pick(e.clientX - r.left, e.clientY - r.top);
+    if (h !== hover) { hover = h; dirty = true; canvas.classList.toggle('point', !!h); }
+  }
+});
+const endDrag = e => {
+  if (!drag) return; const d = drag; drag = null; canvas.classList.remove('grabbing');
+  if (!d.moved && e.type === 'pointerup' && gl) { const r = canvas.getBoundingClientRect(), id = pick(e.clientX - r.left, e.clientY - r.top); id ? openPart(id) : closePart(); }
+};
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', () => { if (hover) { hover = 0; dirty = true; } });
+
+// --- frame loop ---
+let prev = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  if (heroOn && gl) {
+    if (!active && !drag && !calm && now - lastTouch > 3500) { goal.yaw += dt * .16; dirty = true; }
+    const k = calm ? 1 : 1 - Math.exp(-dt * (drag ? 16 : 4.2));
+    let moved = false;
+    ['yaw','pitch','zoom','sx','sy','fade'].forEach(key => { const d = goal[key] - cam[key]; if (Math.abs(d) > 1e-4) { cam[key] += d * k; moved = true; } });
+    for (let i = 0; i < 3; i++) { const d = goal.t[i] - cam.t[i]; if (Math.abs(d) > 1e-4) { cam.t[i] += d * k; moved = true; } }
+    if (!calm) { spinV += (.35 - spinV) * dt * 1.2; spin += spinV * dt; moved = true; }
+    if (moved || dirty) {
+      render(); dirty = false;
+      PARTS.forEach((p, i) => { const s = project(p.at), el = spotEls[i]; if (!s) { el.classList.add('off'); return; }
+        el.classList.toggle('off', !!active && active !== p.id); el.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`; });
+    }
+  }
+  requestAnimationFrame(frame);
+}
+try {
+  if (!gl) throw new Error('no webgl');
+  initGL(); resize(); addEventListener('resize', resize);
+  new IntersectionObserver(es => { heroOn = es[0].isIntersecting; dirty = true; }).observe(hero);
+  requestAnimationFrame(frame);
+} catch (err) { console.warn(err); $('#nogl').style.display = 'block'; spots.style.display = 'none'; canvas.style.display = 'none'; }
+
+/* =====================================================================
+   QUOTE + BOOKING
+   ===================================================================== */
+function refresh() {
+  const items = [...picked].map(id => ({id, ...JOBS[id]})), total = items.reduce((a, x) => a + x.p, 0);
+  const label = items.length === 1 ? '1 lavoro' : items.length + ' lavori';
+  $$('.job').forEach(b => b.setAttribute('aria-pressed', picked.has(b.dataset.job)));
+  $('#pfN').textContent = items.length ? label + ', preventivo' : 'Nessun lavoro scelto'; $('#pfT').textContent = eur(total);
+  $('#qN').textContent = label; $('#qT').textContent = eur(total); $('#quote').classList.toggle('show', items.length > 0 && !active);
+  $('#picked').innerHTML = items.length
+    ? `<div class="tags">${items.map(i => `<span class="tag">${i.n}<button type="button" data-rm="${i.id}" aria-label="Togli ${i.n}">×</button></span>`).join('')}</div><div class="picked-tot"><span>Preventivo</span><span>${eur(total)}</span></div>`
+    : '<span class="picked-empty">Nessun lavoro scelto. <a href="#top">Tocca la bici</a> per aggiungerli, oppure descrivi il problema nelle note.</span>';
+}
+pbody.addEventListener('click', e => {
+  const b = e.target.closest('.job'); if (!b) return; const id = b.dataset.job;
+  if (picked.has(id)) picked.delete(id); else { if (JOBS[id].g) [...picked].forEach(k => { if (JOBS[k].g === JOBS[id].g) picked.delete(k); }); picked.add(id); }
+  refresh();
+});
+$('#picked').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { picked.delete(b.dataset.rm); refresh(); } });
+new MutationObserver(refresh).observe(panel, {attributes:true, attributeFilter:['class']});
+refresh();
+
+const hm = m => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+function rome() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Rome', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false, year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return {d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday), m:(+p.hour % 24) * 60 + +p.minute, iso:`${p.year}-${p.month}-${p.day}`};
+}
+function status() {
+  const {d, m} = rome(), cur = H[d].find(([a, b]) => m >= a && m < b);
+  let short, long;
+  if (cur) { short = `Aperto fino alle ${hm(cur[1])}`; long = `Aperto adesso, chiude alle ${hm(cur[1])}`; }
+  else {
+    const later = H[d].find(([a]) => a > m);
+    if (later) { short = `Riapre alle ${hm(later[0])}`; long = `Chiuso adesso, ${later === H[d][0] ? 'apre' : 'riapre'} alle ${hm(later[0])}`; }
+    else { let n = d, k = 0; do { n = (n + 1) % 7; k++; } while (!H[n].length); const when = k === 1 ? 'domani' : DAYS[n].toLowerCase();
+      short = `Apre ${when} alle ${hm(H[n][0][0])}`; long = `Chiuso adesso, apre ${when} alle ${hm(H[n][0][0])}`; }
+  }
+  $$('[data-dot]').forEach(e => e.classList.toggle('open', !!cur));
+  $$('[data-status]').forEach(e => e.textContent = short); $$('[data-status-long]').forEach(e => e.textContent = long);
+  $('#hours').innerHTML = [1,2,3,4,5,6,0].map(i => `<div class="hr${i === d ? ' today' : ''}"><span>${DAYS[i]}${i === d ? ' (oggi)' : ''}</span><span>${H[i].length ? H[i].map(([a, b]) => hm(a) + '–' + hm(b)).join(' / ') : 'Chiuso'}</span></div>`).join('');
+}
+status(); setInterval(status, 60000);
+
+const form = $('#form'), fd = $('#fd'); fd.min = rome().iso;
+function checkDay() {
+  const f = fd.closest('.f'); let msg = '';
+  if (!fd.value) msg = 'Scegli un giorno.';
+  else { const wd = new Date(fd.value + 'T12:00').getDay(); if (wd === 0 || wd === 6) msg = "L'officina ripara dal lunedì al venerdì. Scegli un altro giorno."; else if (fd.value < fd.min) msg = 'Scegli un giorno da oggi in poi.'; }
+  $('#fdErr').textContent = msg || 'Scegli un giorno.'; f.classList.toggle('bad', !!msg); return !msg;
+}
+fd.addEventListener('change', checkDay);
+['fn','ft'].forEach(id => $('#' + id).addEventListener('input', e => e.target.closest('.f').classList.remove('bad')));
+form.addEventListener('submit', e => {
+  e.preventDefault(); let ok = true;
+  ['fn','ft'].forEach(id => { const el = $('#' + id), bad = el.value.trim().length < (id === 'ft' ? 6 : 2); el.closest('.f').classList.toggle('bad', bad); if (bad) ok = false; });
+  if (!checkDay()) ok = false;
+  if (!ok) { const first = $('.f.bad input', form); if (first) first.focus(); return; }
+  const day = new Date(fd.value + 'T12:00').toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'});
+  const total = [...picked].reduce((a, id) => a + JOBS[id].p, 0);
+  $('#doneTxt').textContent = `Grazie ${$('#fn').value.trim().split(' ')[0]}. Ti richiamiamo al ${$('#ft').value.trim()} per confermare ${day}` + (picked.size ? `. Preventivo: ${eur(total)}.` : '.');
+  $('#done').classList.add('show'); $('#again').focus();
+});
+$('#again').addEventListener('click', () => { form.reset(); picked.clear(); refresh(); $('#done').classList.remove('show'); });
+
+/* =====================================================================
+   PAGE: reveal, nav spy, timeline
+   ===================================================================== */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin:'0px 0px -8% 0px'});
+$$('.rv').forEach(el => io.observe(el));
+const links = $$('.links a');
+const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('here', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin:'-45% 0px -50% 0px'});
+$$('main section[id]').forEach(s => spy.observe(s));
+const tl = $('#tl'), fill = $('#tlFill'), evs = $$('.ev');
+function timeline() { const r = tl.getBoundingClientRect(), mid = innerHeight * .62; fill.style.height = Math.max(0, Math.min(1, (mid - r.top) / r.height)) * 100 + '%'; evs.forEach(ev => ev.classList.toggle('on', ev.getBoundingClientRect().top < mid)); }
+addEventListener('scroll', timeline, {passive:true}); addEventListener('resize', timeline); timeline();
+requestAnimationFrame(() => document.body.classList.add('loaded'));
+
+})();
+</script>
+</body>
+</html>
